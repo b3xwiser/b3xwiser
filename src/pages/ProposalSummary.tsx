@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
@@ -194,14 +195,17 @@ const formatValue = (val: any): string => {
 };
 
 const ProposalSummary: React.FC = () => {
+  const { user, loading: authLoading, isAdvisor } = useAuth();
   const [searchParams] = useSearchParams();
   const submissionId = searchParams.get('id');
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
+    if (authLoading || !user || !isAdvisor) return;
     const fetchSubmission = async () => {
       if (!submissionId) {
         setError('No submission ID provided.');
@@ -221,9 +225,7 @@ const ProposalSummary: React.FC = () => {
       setLoading(false);
     };
     fetchSubmission();
-  }, [submissionId]);
-
-  const [generating, setGenerating] = useState(false);
+  }, [submissionId, authLoading, user, isAdvisor]);
 
   const handlePrint = () => window.print();
 
@@ -266,6 +268,17 @@ const ProposalSummary: React.FC = () => {
       setGenerating(false);
     }
   }, [submission]);
+
+  // Auth guards (after all hooks)
+  if (authLoading) return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-ink-muted text-sm tracking-wider uppercase">Verifying access...</div>
+    </div>
+  );
+
+  if (!user || !isAdvisor) {
+    return <Navigate to="/login" replace />;
+  }
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
