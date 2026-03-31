@@ -46,10 +46,28 @@ const IntakeFormContent: React.FC = () => {
         client_annual_income_range: (data.annualIncome as string) || null,
         form_responses: JSON.parse(JSON.stringify(data)),
       };
-      const { error } = await supabase.from('intake_submissions').insert(submission);
+      const { data: inserted, error } = await supabase.from('intake_submissions').insert(submission).select('id').single();
 
       if (error) throw error;
       
+      // Send email notification to B3xWiser team
+      const proposalUrl = `${window.location.origin}/proposal`;
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'intake-notification',
+          recipientEmail: 'team@b3xwiser.com',
+          idempotencyKey: `intake-notify-${inserted.id}`,
+          templateData: {
+            clientName: data.fullName,
+            clientEmail: data.email,
+            clientPhone: data.phone,
+            netWorth: data.netWorth,
+            stateOfResidence: data.stateOfResidence,
+            proposalUrl,
+          },
+        },
+      });
+
       toast.success('Intake submitted successfully!');
       setSubmitted(true);
       goTo(14);
