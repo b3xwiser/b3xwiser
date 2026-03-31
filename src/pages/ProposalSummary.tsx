@@ -293,9 +293,18 @@ const ProposalSummary: React.FC = () => {
       {/* Action bar */}
       <div className="no-print progress-bar-bg px-10 py-3 sticky top-0 z-50 flex justify-between items-center">
         <div className="text-primary-foreground/90 text-xs font-semibold tracking-wider uppercase">Wealth Structure Design™ — Client Proposal</div>
-        <button onClick={handlePrint} className="px-6 py-2 bg-accent text-accent-foreground text-xs font-bold tracking-wider uppercase cursor-pointer hover:bg-accent-light transition-all">
-          Print / Email as PDF
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={handleDownloadPDF}
+            disabled={generating}
+            className="px-6 py-2 bg-accent text-accent-foreground text-xs font-bold tracking-wider uppercase cursor-pointer hover:bg-accent-light transition-all disabled:opacity-60 disabled:cursor-wait"
+          >
+            {generating ? 'Generating…' : 'Download PDF'}
+          </button>
+          <button onClick={handlePrint} className="px-6 py-2 border border-primary-foreground/30 text-primary-foreground text-xs font-bold tracking-wider uppercase cursor-pointer hover:bg-primary-foreground/10 transition-all">
+            Print
+          </button>
+        </div>
       </div>
 
       <div ref={printRef} className="max-w-[900px] mx-auto px-10 py-12">
