@@ -33,7 +33,9 @@ const IntakeFormContent: React.FC = () => {
 
     setSubmitting(true);
     try {
+      const submissionId = crypto.randomUUID();
       const submission = {
+        id: submissionId,
         client_name: data.fullName as string,
         client_email: data.email as string,
         client_phone: (data.phone as string) || null,
@@ -46,7 +48,7 @@ const IntakeFormContent: React.FC = () => {
         client_annual_income_range: (data.annualIncome as string) || null,
         form_responses: JSON.parse(JSON.stringify(data)),
       };
-      const { data: inserted, error } = await supabase.from('intake_submissions').insert(submission).select('id').single();
+      const { error } = await supabase.from('intake_submissions').insert(submission);
 
       if (error) throw error;
       
@@ -56,7 +58,7 @@ const IntakeFormContent: React.FC = () => {
         body: {
           templateName: 'intake-notification',
           recipientEmail: 'team@b3xwiser.com',
-          idempotencyKey: `intake-notify-${inserted.id}`,
+          idempotencyKey: `intake-notify-${submissionId}`,
           templateData: {
             clientName: data.fullName,
             clientEmail: data.email,
