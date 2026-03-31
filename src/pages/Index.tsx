@@ -58,7 +58,7 @@ const IntakeFormContent: React.FC = () => {
         body: {
           templateName: 'intake-notification',
           recipientEmail: 'team@b3xwiser.com',
-          idempotencyKey: `intake-notify-${inserted.id}`,
+          idempotencyKey: `intake-notify-${submissionId}`,
           templateData: {
             clientName: data.fullName,
             clientEmail: data.email,
