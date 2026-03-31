@@ -8,6 +8,7 @@ import Index from "./pages/Index.tsx";
 import ProposalSummary from "./pages/ProposalSummary.tsx";
 import Login from "./pages/Login.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
