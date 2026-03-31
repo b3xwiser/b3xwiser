@@ -202,21 +202,10 @@ const ProposalSummary: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
-
-  // Auth gate: redirect to login if not authenticated or not an advisor/admin
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-ink-muted text-sm tracking-wider uppercase">Verifying access...</div>
-      </div>
-    );
-  }
-
-  if (!user || !isAdvisor) {
-    return <Navigate to="/login" replace />;
-  }
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
+    if (authLoading || !user || !isAdvisor) return;
     const fetchSubmission = async () => {
       if (!submissionId) {
         setError('No submission ID provided.');
@@ -236,9 +225,7 @@ const ProposalSummary: React.FC = () => {
       setLoading(false);
     };
     fetchSubmission();
-  }, [submissionId]);
-
-  const [generating, setGenerating] = useState(false);
+  }, [submissionId, authLoading, user, isAdvisor]);
 
   const handlePrint = () => window.print();
 
