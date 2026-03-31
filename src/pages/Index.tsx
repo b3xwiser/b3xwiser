@@ -14,18 +14,50 @@ import { Section10 } from '@/components/intake/Section10';
 import { Section11 } from '@/components/intake/Section11';
 import { Section12 } from '@/components/intake/Section12';
 import { Section13 } from '@/components/intake/Section13';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const IntakeFormContent: React.FC = () => {
   const { currentSection, goTo, data } = useIntakeForm();
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    // For now, log data. Will wire to database once Cloud is enabled.
-    console.log('Form submitted:', data);
-    toast.success('Intake submitted successfully!');
-    setSubmitted(true);
-    goTo(14);
+  const handleSubmit = async () => {
+    if (submitting) return;
+    
+    // Validate required fields
+    if (!data.fullName || !data.email || !data.phone || !data.maritalStatus || !data.stateOfResidence || !data.netWorth) {
+      toast.error('Please complete all required fields before submitting.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from('intake_submissions').insert({
+        client_name: data.fullName as string,
+        client_email: data.email as string,
+        client_phone: (data.phone as string) || null,
+        client_dob: (data.dob as string) || null,
+        client_state: (data.stateOfResidence as string) || null,
+        client_citizenship: (data.citizenship as string) || null,
+        client_tax_filing_status: (data.taxFilingStatus as string) || null,
+        client_marital_status: (data.maritalStatus as string) || null,
+        client_net_worth_range: (data.netWorth as string) || null,
+        client_annual_income_range: (data.annualIncome as string) || null,
+        form_responses: data as Record<string, unknown>,
+      });
+
+      if (error) throw error;
+      
+      toast.success('Intake submitted successfully!');
+      setSubmitted(true);
+      goTo(14);
+    } catch (err: any) {
+      console.error('Submission error:', err);
+      toast.error('Failed to submit intake. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted && currentSection === 14) {
