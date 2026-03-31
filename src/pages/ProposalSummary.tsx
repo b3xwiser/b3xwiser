@@ -195,12 +195,26 @@ const formatValue = (val: any): string => {
 };
 
 const ProposalSummary: React.FC = () => {
+  const { user, loading: authLoading, isAdvisor } = useAuth();
   const [searchParams] = useSearchParams();
   const submissionId = searchParams.get('id');
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
+
+  // Auth gate: redirect to login if not authenticated or not an advisor/admin
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-ink-muted text-sm tracking-wider uppercase">Verifying access...</div>
+      </div>
+    );
+  }
+
+  if (!user || !isAdvisor) {
+    return <Navigate to="/login" replace />;
+  }
 
   useEffect(() => {
     const fetchSubmission = async () => {
