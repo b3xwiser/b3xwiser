@@ -223,7 +223,49 @@ const ProposalSummary: React.FC = () => {
     fetchSubmission();
   }, [submissionId]);
 
+  const [generating, setGenerating] = useState(false);
+
   const handlePrint = () => window.print();
+
+  const handleDownloadPDF = useCallback(async () => {
+    if (!printRef.current || !submission) return;
+    setGenerating(true);
+    try {
+      const element = printRef.current;
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#f5f1eb',
+        logging: false,
+        windowWidth: 900,
+      });
+
+      const imgWidth = 210; // A4 width in mm
+      const pageHeight = 297; // A4 height in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      const safeName = submission.client_name.replace(/[^a-zA-Z0-9]/g, '_');
+      pdf.save(`WSD_Proposal_${safeName}.pdf`);
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+    } finally {
+      setGenerating(false);
+    }
+  }, [submission]);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
