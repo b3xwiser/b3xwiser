@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      intake_submissions: {
+        Row: {
+          client_annual_income_range: string | null
+          client_citizenship: string | null
+          client_dob: string | null
+          client_email: string
+          client_marital_status: string | null
+          client_name: string
+          client_net_worth_range: string | null
+          client_phone: string | null
+          client_state: string | null
+          client_tax_filing_status: string | null
+          created_at: string
+          form_responses: Json
+          id: string
+          status: string
+          submitted_at: string
+        }
+        Insert: {
+          client_annual_income_range?: string | null
+          client_citizenship?: string | null
+          client_dob?: string | null
+          client_email: string
+          client_marital_status?: string | null
+          client_name: string
+          client_net_worth_range?: string | null
+          client_phone?: string | null
+          client_state?: string | null
+          client_tax_filing_status?: string | null
+          created_at?: string
+          form_responses?: Json
+          id?: string
+          status?: string
+          submitted_at?: string
+        }
+        Update: {
+          client_annual_income_range?: string | null
+          client_citizenship?: string | null
+          client_dob?: string | null
+          client_email?: string
+          client_marital_status?: string | null
+          client_name?: string
+          client_net_worth_range?: string | null
+          client_phone?: string | null
+          client_state?: string | null
+          client_tax_filing_status?: string | null
+          created_at?: string
+          form_responses?: Json
+          id?: string
+          status?: string
+          submitted_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
