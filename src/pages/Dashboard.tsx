@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import AdminPanel from '@/components/AdminPanel';
 
 interface Submission {
   id: string;
@@ -22,6 +23,21 @@ const Dashboard: React.FC = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<'submissions' | 'admin'>('submissions');
+
+  // Check if user has admin role
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    const checkAdmin = async () => {
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id);
+      setIsAdmin((data || []).some((r: any) => r.role === 'admin'));
+    };
+    checkAdmin();
+  }, [user]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -90,70 +106,104 @@ const Dashboard: React.FC = () => {
         </div>
       </div>
 
+      {/* Tabs */}
+      <div className="max-w-[1200px] mx-auto px-8 pt-6">
+        <div className="flex gap-0 border-b border-border">
+          <button
+            onClick={() => setTab('submissions')}
+            className={`px-6 py-3 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors border-b-2 -mb-px ${
+              tab === 'submissions'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-muted hover:text-ink'
+            }`}
+          >
+            Client Submissions
+          </button>
+          {isAdmin && (
+            <button
+              onClick={() => setTab('admin')}
+              className={`px-6 py-3 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors border-b-2 -mb-px ${
+                tab === 'admin'
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-ink-muted hover:text-ink'
+              }`}
+            >
+              User Management
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Content */}
       <div className="max-w-[1200px] mx-auto px-8 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="font-serif text-2xl text-primary-dark">Client Submissions</h1>
-            <p className="text-ink-muted text-xs mt-1">{submissions.length} total intake{submissions.length !== 1 ? 's' : ''}</p>
-          </div>
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by name, email, or state…"
-            className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
-          />
-        </div>
-
-        {loading ? (
-          <div className="text-center py-20 text-ink-muted text-sm">Loading submissions…</div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-20 text-ink-muted text-sm">No submissions found.</div>
+        {tab === 'admin' && isAdmin ? (
+          <AdminPanel />
         ) : (
-          <div className="border border-border-strong overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-primary-dark text-primary-foreground text-[10px] font-semibold tracking-[0.12em] uppercase">
-                    <th className="text-left py-3 px-4">Client Name</th>
-                    <th className="text-left py-3 px-4">Email</th>
-                    <th className="text-left py-3 px-4">Phone</th>
-                    <th className="text-left py-3 px-4">State</th>
-                    <th className="text-left py-3 px-4">Net Worth</th>
-                    <th className="text-left py-3 px-4">Status</th>
-                    <th className="text-left py-3 px-4">Submitted</th>
-                    <th className="text-left py-3 px-4">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((s, i) => (
-                    <tr key={s.id} className={`border-t border-border text-[12px] text-ink ${i % 2 === 0 ? 'bg-card' : 'bg-background'} hover:bg-accent/5 transition-colors`}>
-                      <td className="py-3 px-4 font-medium">{s.client_name}</td>
-                      <td className="py-3 px-4 text-ink-muted">{s.client_email}</td>
-                      <td className="py-3 px-4 text-ink-muted">{s.client_phone || '—'}</td>
-                      <td className="py-3 px-4">{s.client_state || '—'}</td>
-                      <td className="py-3 px-4">{s.client_net_worth_range || '—'}</td>
-                      <td className="py-3 px-4">
-                        <span className="inline-block bg-accent/15 text-accent text-[10px] font-semibold tracking-[0.08em] uppercase px-2.5 py-1">
-                          {s.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-ink-muted">{new Date(s.submitted_at).toLocaleDateString()}</td>
-                      <td className="py-3 px-4">
-                        <Link
-                          to={`/proposal?id=${s.id}`}
-                          className="text-accent text-[11px] font-semibold hover:underline"
-                        >
-                          View →
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="font-serif text-2xl text-primary-dark">Client Submissions</h1>
+                <p className="text-ink-muted text-xs mt-1">{submissions.length} total intake{submissions.length !== 1 ? 's' : ''}</p>
+              </div>
+              <input
+                type="text"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search by name, email, or state…"
+                className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
+              />
             </div>
-          </div>
+
+            {loading ? (
+              <div className="text-center py-20 text-ink-muted text-sm">Loading submissions…</div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-20 text-ink-muted text-sm">No submissions found.</div>
+            ) : (
+              <div className="border border-border-strong overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="bg-primary-dark text-primary-foreground text-[10px] font-semibold tracking-[0.12em] uppercase">
+                        <th className="text-left py-3 px-4">Client Name</th>
+                        <th className="text-left py-3 px-4">Email</th>
+                        <th className="text-left py-3 px-4">Phone</th>
+                        <th className="text-left py-3 px-4">State</th>
+                        <th className="text-left py-3 px-4">Net Worth</th>
+                        <th className="text-left py-3 px-4">Status</th>
+                        <th className="text-left py-3 px-4">Submitted</th>
+                        <th className="text-left py-3 px-4">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.map((s, i) => (
+                        <tr key={s.id} className={`border-t border-border text-[12px] text-ink ${i % 2 === 0 ? 'bg-card' : 'bg-background'} hover:bg-accent/5 transition-colors`}>
+                          <td className="py-3 px-4 font-medium">{s.client_name}</td>
+                          <td className="py-3 px-4 text-ink-muted">{s.client_email}</td>
+                          <td className="py-3 px-4 text-ink-muted">{s.client_phone || '—'}</td>
+                          <td className="py-3 px-4">{s.client_state || '—'}</td>
+                          <td className="py-3 px-4">{s.client_net_worth_range || '—'}</td>
+                          <td className="py-3 px-4">
+                            <span className="inline-block bg-accent/15 text-accent text-[10px] font-semibold tracking-[0.08em] uppercase px-2.5 py-1">
+                              {s.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-ink-muted">{new Date(s.submitted_at).toLocaleDateString()}</td>
+                          <td className="py-3 px-4">
+                            <Link
+                              to={`/proposal?id=${s.id}`}
+                              className="text-accent text-[11px] font-semibold hover:underline"
+                            >
+                              View →
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
