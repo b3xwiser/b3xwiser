@@ -269,6 +269,17 @@ const ProposalSummary: React.FC = () => {
     }
   }, [submission]);
 
+  // Auth guards (after all hooks)
+  if (authLoading) return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-ink-muted text-sm tracking-wider uppercase">Verifying access...</div>
+    </div>
+  );
+
+  if (!user || !isAdvisor) {
+    return <Navigate to="/login" replace />;
+  }
+
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-ink-muted text-sm tracking-wider uppercase">Loading proposal...</div>
