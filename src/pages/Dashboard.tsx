@@ -53,7 +53,7 @@ const Dashboard: React.FC = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('intake_submissions')
-        .select('id, client_name, client_email, client_phone, client_state, client_marital_status, client_net_worth_range, status, submitted_at')
+        .select('id, client_name, client_email, client_phone, client_state, client_marital_status, client_net_worth_range, referring_advisor_name, referring_advisor_email, status, submitted_at')
         .order('submitted_at', { ascending: false });
       if (error) {
         toast.error('Failed to load submissions');
