@@ -13,6 +13,8 @@ interface Submission {
   client_state: string | null;
   client_marital_status: string | null;
   client_net_worth_range: string | null;
+  referring_advisor_name: string | null;
+  referring_advisor_email: string | null;
   status: string;
   submitted_at: string;
 }
