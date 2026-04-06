@@ -12,7 +12,10 @@ Deno.serve(async (req) => {
 
   try {
     const notionApiKey = Deno.env.get("NOTION_API_KEY");
-    const notionDatabaseId = Deno.env.get("NOTION_CRM_DATABASE_ID");
+    let notionDatabaseId = Deno.env.get("NOTION_CRM_DATABASE_ID") || "";
+    // Strip URL prefix if the value was stored as a full Notion URL
+    const uuidMatch = notionDatabaseId.match(/([a-f0-9]{32}|[a-f0-9-]{36})/);
+    if (uuidMatch) notionDatabaseId = uuidMatch[1];
 
     if (!notionApiKey || !notionDatabaseId) {
       console.warn("Notion not configured — skipping CRM sync");
