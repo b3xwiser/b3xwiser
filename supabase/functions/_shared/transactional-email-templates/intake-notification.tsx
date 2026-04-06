@@ -12,6 +12,7 @@ interface IntakeNotificationProps {
   clientPhone?: string
   netWorth?: string
   stateOfResidence?: string
+  referringAdvisorName?: string
   proposalUrl?: string
 }
 
@@ -21,6 +22,7 @@ const IntakeNotificationEmail = ({
   clientPhone,
   netWorth,
   stateOfResidence,
+  referringAdvisorName,
   proposalUrl,
 }: IntakeNotificationProps) => (
   <Html lang="en" dir="ltr">
@@ -38,6 +40,7 @@ const IntakeNotificationEmail = ({
           <Text style={detailRow}><strong>Phone:</strong> {clientPhone || 'Not provided'}</Text>
           <Text style={detailRow}><strong>Net Worth:</strong> {netWorth || 'Not provided'}</Text>
           <Text style={detailRow}><strong>State:</strong> {stateOfResidence || 'Not provided'}</Text>
+          {referringAdvisorName && <Text style={detailRow}><strong>Referring Advisor:</strong> {referringAdvisorName}</Text>}
         </Section>
         {proposalUrl && (
           <Section style={buttonSection}>

@@ -13,6 +13,8 @@ interface Submission {
   client_state: string | null;
   client_marital_status: string | null;
   client_net_worth_range: string | null;
+  referring_advisor_name: string | null;
+  referring_advisor_email: string | null;
   status: string;
   submitted_at: string;
 }
@@ -51,7 +53,7 @@ const Dashboard: React.FC = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('intake_submissions')
-        .select('id, client_name, client_email, client_phone, client_state, client_marital_status, client_net_worth_range, status, submitted_at')
+        .select('id, client_name, client_email, client_phone, client_state, client_marital_status, client_net_worth_range, referring_advisor_name, referring_advisor_email, status, submitted_at')
         .order('submitted_at', { ascending: false });
       if (error) {
         toast.error('Failed to load submissions');
@@ -145,13 +147,37 @@ const Dashboard: React.FC = () => {
                 <h1 className="font-serif text-2xl text-primary-dark">Client Submissions</h1>
                 <p className="text-ink-muted text-xs mt-1">{submissions.length} total intake{submissions.length !== 1 ? 's' : ''}</p>
               </div>
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search by name, email, or state…"
-                className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
-              />
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => {
+                    const headers = ['Name','Email','Phone','State','Net Worth','Referring Advisor','Referring Advisor Email','Status','Submitted'];
+                    const rows = filtered.map(s => [
+                      s.client_name, s.client_email, s.client_phone || '', s.client_state || '',
+                      s.client_net_worth_range || '', s.referring_advisor_name || '', s.referring_advisor_email || '',
+                      s.status, new Date(s.submitted_at).toLocaleDateString(),
+                    ]);
+                    const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `b3xwiser-submissions-${new Date().toISOString().slice(0,10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success('CSV exported');
+                  }}
+                  className="border border-border-strong text-[10px] font-semibold tracking-[0.12em] uppercase px-4 py-2.5 text-ink-muted hover:bg-accent/10 hover:text-accent hover:border-accent transition-all"
+                >
+                  Export CSV
+                </button>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search by name, email, or state…"
+                  className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
+                />
+              </div>
             </div>
 
             {loading ? (
@@ -169,6 +195,7 @@ const Dashboard: React.FC = () => {
                         <th className="text-left py-3 px-4">Phone</th>
                         <th className="text-left py-3 px-4">State</th>
                         <th className="text-left py-3 px-4">Net Worth</th>
+                        <th className="text-left py-3 px-4">Ref. Advisor</th>
                         <th className="text-left py-3 px-4">Status</th>
                         <th className="text-left py-3 px-4">Submitted</th>
                         <th className="text-left py-3 px-4">Action</th>
@@ -182,6 +209,7 @@ const Dashboard: React.FC = () => {
                           <td className="py-3 px-4 text-ink-muted">{s.client_phone || '—'}</td>
                           <td className="py-3 px-4">{s.client_state || '—'}</td>
                           <td className="py-3 px-4">{s.client_net_worth_range || '—'}</td>
+                          <td className="py-3 px-4 text-ink-muted">{s.referring_advisor_name || '—'}</td>
                           <td className="py-3 px-4">
                             <span className="inline-block bg-accent/15 text-accent text-[10px] font-semibold tracking-[0.08em] uppercase px-2.5 py-1">
                               {s.status}

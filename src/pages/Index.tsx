@@ -34,6 +34,7 @@ const IntakeFormContent: React.FC = () => {
     setSubmitting(true);
     try {
       const submissionId = crypto.randomUUID();
+      const referringAdvisorEmail = (data.referringAdvisorEmail as string) || null;
       const submission = {
         id: submissionId,
         client_name: data.fullName as string,
@@ -46,30 +47,61 @@ const IntakeFormContent: React.FC = () => {
         client_marital_status: (data.maritalStatus as string) || null,
         client_net_worth_range: (data.netWorth as string) || null,
         client_annual_income_range: (data.annualIncome as string) || null,
+        referring_advisor_name: (data.referringAdvisorName as string) || null,
+        referring_advisor_email: referringAdvisorEmail,
         form_responses: JSON.parse(JSON.stringify(data)),
       };
       const { error } = await supabase.from('intake_submissions').insert(submission);
 
       if (error) throw error;
       
-      // Send email notification to B3xWiser team
+      // Send email notification to primary advisor
       const proposalUrl = `${window.location.origin}/proposal`;
+      const emailData = {
+        clientName: data.fullName,
+        clientEmail: data.email,
+        clientPhone: data.phone,
+        netWorth: data.netWorth,
+        stateOfResidence: data.stateOfResidence,
+        referringAdvisorName: data.referringAdvisorName,
+        proposalUrl,
+      };
+
       await supabase.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'intake-notification',
-          recipientEmail: 'team@b3xwiser.com',
+          recipientEmail: 'lavonne@b3xwiser.com',
           idempotencyKey: `intake-notify-${submissionId}`,
-          templateData: {
-            clientName: data.fullName,
-            clientEmail: data.email,
-            clientPhone: data.phone,
-            netWorth: data.netWorth,
-            stateOfResidence: data.stateOfResidence,
-            proposalUrl,
-          },
+          templateData: emailData,
         },
       });
 
+      // Send to referring advisor if provided
+      if (referringAdvisorEmail) {
+        await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName: 'intake-notification',
+            recipientEmail: referringAdvisorEmail,
+            idempotencyKey: `intake-notify-ref-${submissionId}`,
+            templateData: emailData,
+          },
+        });
+      }
+
+      // Push to Notion CRM
+      await supabase.functions.invoke('sync-notion-crm', {
+        body: {
+          submissionId,
+          clientName: data.fullName,
+          clientEmail: data.email,
+          clientPhone: data.phone,
+          stateOfResidence: data.stateOfResidence,
+          netWorth: data.netWorth,
+          maritalStatus: data.maritalStatus,
+          referringAdvisorName: data.referringAdvisorName,
+          referringAdvisorEmail,
+        },
+      }).catch(err => console.warn('Notion sync failed (non-blocking):', err));
       toast.success('Intake submitted successfully!');
       setSubmitted(true);
       goTo(14);
