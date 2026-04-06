@@ -22,6 +22,7 @@ const IntakeNotificationEmail = ({
   clientPhone,
   netWorth,
   stateOfResidence,
+  referringAdvisorName,
   proposalUrl,
 }: IntakeNotificationProps) => (
   <Html lang="en" dir="ltr">
