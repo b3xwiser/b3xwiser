@@ -11,7 +11,7 @@ export const IntakeHeader: React.FC = () => (
         </div>
         <div>
           <div className="text-primary-foreground/90 text-[11px] font-semibold tracking-[0.18em] uppercase leading-relaxed">B3xWiser Inc.</div>
-          <div className="text-accent text-[10px] font-normal tracking-[0.12em]">Emerald Global Capital LLC</div>
+          <div className="text-accent text-[10px] font-normal tracking-[0.12em]">A 1st Class Group Company</div>
         </div>
       </div>
       <div className="text-primary-foreground/55 text-[11px] tracking-[0.2em] uppercase mb-5">Confidential Client Intake</div>
