@@ -12,6 +12,7 @@ interface IntakeNotificationProps {
   clientPhone?: string
   netWorth?: string
   stateOfResidence?: string
+  referringAdvisorName?: string
   proposalUrl?: string
 }
 
