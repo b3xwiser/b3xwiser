@@ -50,6 +50,10 @@ export const Section1: React.FC = () => {
       <FieldGroup label="Do you have foreign financial accounts or assets?">
         <RadioPillGroup id="foreignAssets" options={['Yes','No','Not sure']} />
       </FieldGroup>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <FieldGroup label="Referring Advisor Name"><FieldInput id="referringAdvisorName" placeholder="Name of the advisor who referred you" /></FieldGroup>
+        <FieldGroup label="Referring Advisor Email"><FieldInput id="referringAdvisorEmail" type="email" placeholder="advisor@example.com" /></FieldGroup>
+      </div>
       <NavRow onNext={() => goTo(2)} />
     </SectionWrapper>
   );
