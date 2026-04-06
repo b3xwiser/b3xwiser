@@ -195,6 +195,7 @@ const Dashboard: React.FC = () => {
                         <th className="text-left py-3 px-4">Phone</th>
                         <th className="text-left py-3 px-4">State</th>
                         <th className="text-left py-3 px-4">Net Worth</th>
+                        <th className="text-left py-3 px-4">Ref. Advisor</th>
                         <th className="text-left py-3 px-4">Status</th>
                         <th className="text-left py-3 px-4">Submitted</th>
                         <th className="text-left py-3 px-4">Action</th>
@@ -208,6 +209,7 @@ const Dashboard: React.FC = () => {
                           <td className="py-3 px-4 text-ink-muted">{s.client_phone || '—'}</td>
                           <td className="py-3 px-4">{s.client_state || '—'}</td>
                           <td className="py-3 px-4">{s.client_net_worth_range || '—'}</td>
+                          <td className="py-3 px-4 text-ink-muted">{s.referring_advisor_name || '—'}</td>
                           <td className="py-3 px-4">
                             <span className="inline-block bg-accent/15 text-accent text-[10px] font-semibold tracking-[0.08em] uppercase px-2.5 py-1">
                               {s.status}
