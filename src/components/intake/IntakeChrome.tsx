@@ -11,7 +11,7 @@ export const IntakeHeader: React.FC = () => (
         </div>
         <div>
           <div className="text-primary-foreground/90 text-[11px] font-semibold tracking-[0.18em] uppercase leading-relaxed">B3xWiser Inc.</div>
-          <div className="text-accent text-[10px] font-normal tracking-[0.12em]">Emerald Global Capital LLC</div>
+          <div className="text-accent text-[10px] font-normal tracking-[0.12em]">A 1st Class Group Company</div>
         </div>
       </div>
       <div className="text-primary-foreground/55 text-[11px] tracking-[0.2em] uppercase mb-5">Confidential Client Intake</div>
@@ -60,7 +60,7 @@ export const ProgressBar: React.FC = () => {
 
 export const IntakeFooter: React.FC = () => (
   <div className="max-w-[900px] mx-auto px-10 pb-10 flex items-center justify-between border-t border-border pt-6">
-    <div className="font-serif text-[13px] text-ink-muted tracking-wide">B³xWiser <span className="text-accent">×</span> Emerald Global Capital</div>
+    <div className="font-serif text-[13px] text-ink-muted tracking-wide">B³xWiser <span className="text-accent">×</span> 1st Class Group</div>
     <div className="flex items-center gap-4">
       <div className="text-[10px] text-ink-muted tracking-[0.1em] uppercase">Confidential · Attorney-Advisory Privilege</div>
       <a href="/login" className="text-[10px] text-accent tracking-[0.1em] uppercase font-semibold hover:text-accent/80 transition-colors">
