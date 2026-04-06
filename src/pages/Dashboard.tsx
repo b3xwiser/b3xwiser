@@ -147,13 +147,37 @@ const Dashboard: React.FC = () => {
                 <h1 className="font-serif text-2xl text-primary-dark">Client Submissions</h1>
                 <p className="text-ink-muted text-xs mt-1">{submissions.length} total intake{submissions.length !== 1 ? 's' : ''}</p>
               </div>
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search by name, email, or state…"
-                className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
-              />
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => {
+                    const headers = ['Name','Email','Phone','State','Net Worth','Referring Advisor','Referring Advisor Email','Status','Submitted'];
+                    const rows = filtered.map(s => [
+                      s.client_name, s.client_email, s.client_phone || '', s.client_state || '',
+                      s.client_net_worth_range || '', s.referring_advisor_name || '', s.referring_advisor_email || '',
+                      s.status, new Date(s.submitted_at).toLocaleDateString(),
+                    ]);
+                    const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `b3xwiser-submissions-${new Date().toISOString().slice(0,10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success('CSV exported');
+                  }}
+                  className="border border-border-strong text-[10px] font-semibold tracking-[0.12em] uppercase px-4 py-2.5 text-ink-muted hover:bg-accent/10 hover:text-accent hover:border-accent transition-all"
+                >
+                  Export CSV
+                </button>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search by name, email, or state…"
+                  className="bg-card border border-border-strong py-2.5 px-4 text-[12px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/10 w-72"
+                />
+              </div>
             </div>
 
             {loading ? (
