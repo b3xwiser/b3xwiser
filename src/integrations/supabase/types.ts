@@ -116,6 +116,8 @@ export type Database = {
           created_at: string
           form_responses: Json
           id: string
+          referring_advisor_email: string | null
+          referring_advisor_name: string | null
           status: string
           submitted_at: string
         }
@@ -133,6 +135,8 @@ export type Database = {
           created_at?: string
           form_responses?: Json
           id?: string
+          referring_advisor_email?: string | null
+          referring_advisor_name?: string | null
           status?: string
           submitted_at?: string
         }
@@ -150,6 +154,8 @@ export type Database = {
           created_at?: string
           form_responses?: Json
           id?: string
+          referring_advisor_email?: string | null
+          referring_advisor_name?: string | null
           status?: string
           submitted_at?: string
         }
