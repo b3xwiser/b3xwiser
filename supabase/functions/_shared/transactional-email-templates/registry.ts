@@ -10,7 +10,9 @@ export interface TemplateEntry {
 }
 
 import { template as intakeNotification } from './intake-notification.tsx'
+import { template as businessTrustGuide } from './business-trust-guide.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'intake-notification': intakeNotification,
+  'business-trust-guide': businessTrustGuide,
 }

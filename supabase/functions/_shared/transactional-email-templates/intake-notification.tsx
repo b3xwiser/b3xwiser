@@ -14,6 +14,9 @@ interface IntakeNotificationProps {
   stateOfResidence?: string
   referringAdvisorName?: string
   proposalUrl?: string
+  intakeType?: string
+  purposeSummary?: string
+  timing?: string
 }
 
 const IntakeNotificationEmail = ({
@@ -24,6 +27,9 @@ const IntakeNotificationEmail = ({
   stateOfResidence,
   referringAdvisorName,
   proposalUrl,
+  intakeType,
+  purposeSummary,
+  timing,
 }: IntakeNotificationProps) => (
   <Html lang="en" dir="ltr">
     <Head />
@@ -32,7 +38,7 @@ const IntakeNotificationEmail = ({
       <Container style={container}>
         <Heading style={h1}>New Client Intake Received</Heading>
         <Text style={text}>
-          A new wealth intake form has been submitted. Here are the details:
+          A new {intakeType || 'Wealth Structure'} intake has been submitted. The full answers are available through the protected summary link.
         </Text>
         <Section style={detailsBox}>
           <Text style={detailRow}><strong>Name:</strong> {clientName || 'Not provided'}</Text>
@@ -40,6 +46,8 @@ const IntakeNotificationEmail = ({
           <Text style={detailRow}><strong>Phone:</strong> {clientPhone || 'Not provided'}</Text>
           <Text style={detailRow}><strong>Net Worth:</strong> {netWorth || 'Not provided'}</Text>
           <Text style={detailRow}><strong>State:</strong> {stateOfResidence || 'Not provided'}</Text>
+          {purposeSummary && <Text style={detailRow}><strong>Purpose:</strong> {purposeSummary}</Text>}
+          {timing && <Text style={detailRow}><strong>Timing:</strong> {timing}</Text>}
           {referringAdvisorName && <Text style={detailRow}><strong>Referring Advisor:</strong> {referringAdvisorName}</Text>}
         </Section>
         {proposalUrl && (
