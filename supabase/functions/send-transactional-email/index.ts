@@ -2,6 +2,8 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { z } from 'npm:zod@3.25.76'
+import { GUIDE_PATH, intakeLabel } from '../_shared/business-trust-fields.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 // To update, re-run the email domain setup flow.
@@ -30,9 +32,7 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Public intake notifications are resolved from a persisted submission.
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -69,6 +69,25 @@ Deno.serve(async (req) => {
     if (body.templateData && typeof body.templateData === 'object') {
       templateData = body.templateData
     }
+    if (body.submissionId) {
+      const id = z.string().uuid().parse(body.submissionId)
+      const db = createClient(supabaseUrl, supabaseServiceKey)
+      const { data: row, error } = await db.from('intake_submissions').select('*').eq('id', id).single()
+      if (error || !row) throw new Error('Submission not found')
+      const r = row.form_responses || {}
+      const base = 'https://intake.b3xwiser.com'
+      if (templateName === 'business-trust-guide' && r.intakeType === 'business_trust_guide') {
+        recipientEmail = row.client_email
+        templateData = { name: row.client_name, guideUrl: `${base}${GUIDE_PATH}` }
+      } else if (templateName === 'intake-notification' && r.intakeType !== 'business_trust_guide') {
+        recipientEmail = body.notificationTarget === 'referral' ? row.referring_advisor_email : 'lavonne@b3xwiser.com'
+        templateData = { clientName: row.client_name, clientEmail: row.client_email, clientPhone: row.client_phone, stateOfResidence: row.client_state, netWorth: row.client_net_worth_range, referringAdvisorName: row.referring_advisor_name, intakeType: intakeLabel(r.intakeType), purposeSummary: r.purposeSummary, timing: r.timing, proposalUrl: `${base}/proposal?id=${id}` }
+      } else throw new Error('Template does not match submission')
+    } else if (templateName === 'business-trust-guide') {
+      throw new Error('Saved guide request required')
+    }
+    z.string().email().max(255).parse(recipientEmail)
+    z.string().min(1).max(200).parse(idempotencyKey)
   } catch {
     return new Response(
       JSON.stringify({ error: 'Invalid JSON in request body' }),

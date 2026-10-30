@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { z } from 'npm:zod@3.25.76';
+import { intakeLabel } from '../_shared/business-trust-fields.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +28,15 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
+    const id = z.string().uuid().parse(body.submissionId);
+    const url = Deno.env.get('SUPABASE_URL');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!url || !serviceKey) throw new Error('Service unavailable');
+    const db = createClient(url, serviceKey);
+    const { data: row, error: readError } = await db.from('intake_submissions').select('*').eq('id', id).single();
+    if (readError || !row) throw new Error('Submission not found');
+    const r = row.form_responses || {};
+    const mapped = { submissionId: id, clientName: row.client_name, clientEmail: row.client_email, clientPhone: row.client_phone, stateOfResidence: row.client_state, netWorth: row.client_net_worth_range, maritalStatus: row.client_marital_status, referringAdvisorName: row.referring_advisor_name, referringAdvisorEmail: row.referring_advisor_email };
     const {
       submissionId,
       clientName,
@@ -36,7 +47,7 @@ Deno.serve(async (req) => {
       maritalStatus,
       referringAdvisorName,
       referringAdvisorEmail,
-    } = body;
+    } = mapped;
 
     // Create a page in the Notion CRM database
     const notionRes = await fetch("https://api.notion.com/v1/pages", {
@@ -48,6 +59,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         parent: { database_id: notionDatabaseId },
+        children: r.intakeType === 'business_trust' ? [{ object: 'block', type: 'paragraph', paragraph: { rich_text: [{ type: 'text', text: { content: `Intake Type: ${intakeLabel(r.intakeType)}\nPurpose: ${String(r.purposeSummary || '').slice(0, 1500)}\nTiming: ${String(r.timing || '')}` } }] } }] : [],
         properties: {
           Name: { title: [{ text: { content: clientName || "Unknown" } }] },
           Email: { email: clientEmail || null },
