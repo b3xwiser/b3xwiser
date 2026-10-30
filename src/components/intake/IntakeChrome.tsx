@@ -62,7 +62,7 @@ export const IntakeFooter: React.FC = () => (
   <div className="max-w-[900px] mx-auto px-10 pb-10 flex items-center justify-between border-t border-border pt-6">
     <div className="font-serif text-[13px] text-ink-muted tracking-wide">B³xWiser <span className="text-accent">×</span> 1st Class Group</div>
     <div className="flex items-center gap-4">
-      <div className="text-[10px] text-ink-muted tracking-[0.1em] uppercase">Confidential · Attorney-Advisory Privilege</div>
+      <div className="text-[10px] text-ink-muted tracking-[0.1em] uppercase">Confidential · No engagement created by submission</div>
       <a href="/login" className="text-[10px] text-accent tracking-[0.1em] uppercase font-semibold hover:text-accent/80 transition-colors">
         Advisor Login
       </a>

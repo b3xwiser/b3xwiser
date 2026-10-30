@@ -10,6 +10,9 @@ import Login from "./pages/Login.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import BusinessLanding from "./pages/BusinessLanding";
+import BusinessTrust from "./pages/BusinessTrust";
+import Guide from "./pages/Guide";
 
 const queryClient = new QueryClient();
 
@@ -21,7 +24,12 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<BusinessLanding />} />
+            <Route path="/wealth-structure" element={<Index />} />
+            <Route path="/business-trust" element={<BusinessTrust />} />
+            <Route path="/referral" element={<BusinessTrust />} />
+            <Route path="/guide" element={<Guide />} />
+            <Route path="/business-trust-12-decision-guide.pdf" element={<Guide unavailable />} />
             <Route path="/proposal" element={<ProposalSummary />} />
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<Dashboard />} />

@@ -1,0 +1,11 @@
+import { describe, it, expect } from 'vitest';
+import { businessSchema, guideSchema, intakeLabel, SCHEDULER_URL, GUIDE_PATH, csvCell } from './business-trust';
+const valid = { intakeType: 'business_trust', fullName: 'Test Client', email: 'client@example.com', phone: '555-010-1234', stateOfResidence: 'Florida', businessName: 'Test LLC', entityType: 'LLC', purposes: ['Continuity'], purposeSummary: 'Plan continuity', budget: 'To be discussed', timing: '1 to 3 months', safeDataAcknowledged: true, noEngagementAcknowledged: true };
+describe('Business trust rules', () => {
+  it('requires both safety and no-engagement acknowledgment', () => { expect(businessSchema.safeParse(valid).success).toBe(true); expect(businessSchema.safeParse({...valid,noEngagementAcknowledged:false}).success).toBe(false); expect(businessSchema.safeParse({...valid,safeDataAcknowledged:false}).success).toBe(false); });
+  it('accepts EIN last four only', () => {expect(businessSchema.safeParse({...valid,einLastFour:'1234'}).success).toBe(true); expect(businessSchema.safeParse({...valid,einLastFour:'123456789'}).success).toBe(false);});
+  it('keeps old records wealth structure and separates new intake types', () => {expect(intakeLabel(undefined)).toBe('Wealth Structure'); expect(intakeLabel('business_trust')).toBe('Business Trust'); expect(intakeLabel('business_trust_guide')).toBe('Guide Request');});
+  it('validates guide first name and email', () => {expect(guideSchema.safeParse({intakeType:'business_trust_guide',fullName:'Jo',email:'jo@example.com'}).success).toBe(true); expect(guideSchema.safeParse({intakeType:'business_trust_guide',fullName:'',email:'invalid'}).success).toBe(false);});
+  it('uses the specified HoneyBook scheduler and guide path', () => {expect(SCHEDULER_URL).toBe('https://www.honeybook.com/widget/b3x_wiser_260932/cf_id/6ae4fd4e55bbf0123a86ba04'); expect(GUIDE_PATH).toBe('/business-trust-12-decision-guide.pdf');});
+  it('neutralizes spreadsheet formulas while preserving answers', () => {expect(csvCell('=1+1')).toBe('"\'=1+1"'); expect(csvCell('Example')).toBe('"Example"');});
+});
