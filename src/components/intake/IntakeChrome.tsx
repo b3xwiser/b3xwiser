@@ -89,6 +89,19 @@ export const ThankYou: React.FC = () => (
       <br /><br />
       <p className="text-primary-foreground/45 text-[11px] tracking-[0.1em] uppercase">B3xWiser Inc. · 848 Brickell Ave PH5 · Miami, FL 33131</p>
     </div>
+    <div className="mt-8">
+      <h3 className="font-serif text-[22px] text-primary-dark mb-3">Choose your intake review time</h3>
+      <div className="relative w-full border border-border bg-card" style={{ height: 'min(900px, 85vh)', minHeight: 640 }}>
+        <iframe
+          src={THURSDAY_REVIEW_URL}
+          title="B3xWiser Intake Review scheduler"
+          className="absolute inset-0 w-full h-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
+      </div>
+      <p className="text-xs text-ink-muted mt-3">Scheduler not loading? <a href={THURSDAY_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline">Open it in a new tab</a>.</p>
+    </div>
     <div className="py-10">
       <p className="text-xs text-ink-muted leading-relaxed">Questions? Contact your advisor directly or email <strong className="text-primary">concierge@b3xwiser.com</strong></p>
     </div>
