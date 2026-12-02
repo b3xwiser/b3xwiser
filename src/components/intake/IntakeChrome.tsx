@@ -2,6 +2,9 @@ import React from 'react';
 import { useIntakeForm, STEPS } from '@/context/IntakeFormContext';
 import { cn } from '@/lib/utils';
 
+/** Fixed scheduler link: never append client data. */
+export const THURSDAY_REVIEW_URL = 'https://hi.b3xwiser.com/schedule/6b1037fb7c322919a7f877e4';
+
 export const IntakeHeader: React.FC = () => (
   <div className="intake-header-bg py-12 px-10 relative overflow-hidden">
     <div className="relative z-10 max-w-[900px] mx-auto">
@@ -80,7 +83,10 @@ export const ThankYou: React.FC = () => (
       <h2 className="font-serif text-[28px] font-light mb-1.5">Thank You for Your Trust</h2>
       <div className="gold-line my-4" />
       <p className="text-xs text-primary-foreground/60 leading-relaxed">Your Wealth Structure Design™ intake has been received. A member of the B3xWiser team will review your submissions and reach out within 2–3 business days to schedule your Design Session.</p>
-      <br />
+      <a href={THURSDAY_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-6 py-3.5 px-8 bg-accent font-sans text-xs font-bold tracking-[0.16em] uppercase text-accent-foreground transition-all hover:bg-accent-light">
+        Book your Thursday intake review →
+      </a>
+      <br /><br />
       <p className="text-primary-foreground/45 text-[11px] tracking-[0.1em] uppercase">B3xWiser Inc. · 848 Brickell Ave PH5 · Miami, FL 33131</p>
     </div>
     <div className="py-10">
